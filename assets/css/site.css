@@ -243,11 +243,17 @@ hr {
   min-width: 2rem;
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  transform: rotate(180deg);
-  border-left: 2px solid color-mix(in srgb, var(--secondary) 30%, transparent);
-  padding-left: 1rem;
-  padding-top: 0.5rem;
+  border-right: 2px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+  padding-right: 1rem;
   transition: border-color 420ms ease, color 420ms ease;
+}
+
+/* The year label rides down the page with you until the next year's block pushes it out. */
+.timeline-year-label {
+  display: inline-block;
+  position: sticky;
+  top: 1.5rem;
+  transform: rotate(180deg);
 }
 
 .timeline-grid {
@@ -358,10 +364,15 @@ hr {
     writing-mode: horizontal-tb;
     transform: none;
     text-align: left;
-    border-left: none;
+    border-right: none;
+    padding-right: 0;
     border-bottom: 2px solid color-mix(in srgb, var(--secondary) 30%, transparent);
     padding-left: 0;
     padding-bottom: 0.5rem;
+  }
+
+  .timeline-year-label {
+    transform: none;
   }
 
   .timeline-item {
