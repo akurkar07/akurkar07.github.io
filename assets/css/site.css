@@ -70,6 +70,17 @@ code {
   }
 }
 
+/* Homepage: wider column so the timeline cards have room; prose keeps a readable measure. */
+@media (min-width: 1200px) {
+  .home-page .container {
+    max-width: 1040px !important;
+  }
+}
+
+.home-page .lh-lg > p {
+  max-width: 720px;
+}
+
 hr {
   border: 0 !important;
   height: 10px;
