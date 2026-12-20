@@ -3463,3 +3463,43 @@ blockquote p {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------------------------------------------------------------- tiles page */
+.tile-toolbar input[type="range"] { width: 9rem; accent-color: var(--primary); }
+.tile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) { .tile-grid { grid-template-columns: 1fr; } }
+#tile-canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  border: 1px solid var(--bg-variant);
+  background: #08070c;
+}
+.tile-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  font-family: "Red Hat Mono", monospace;
+  font-size: 0.85rem;
+  margin: 0;
+}
+.tile-stats dt { font-weight: 400; opacity: 0.7; }
+.tile-stats dd { margin: 0; }
+.tile-stats .muted { opacity: 0.6; }
+.tile-bars { margin-top: 1.25rem; font-family: "Red Hat Mono", monospace; font-size: 0.8rem; }
+.tile-bar-row { display: grid; grid-template-columns: 6.5rem 1fr 4.5rem; gap: 0.5rem; align-items: center; margin-bottom: 0.4rem; }
+.tile-bar { display: flex; height: 1rem; background: var(--bg-variant); }
+.tile-bar .seg { display: block; height: 100%; }
+.tile-bar-total { text-align: right; }
+.seg-clear { background: #6366f1; }
+.seg-depth { background: #f472b6; }
+.seg-colour { background: #a78bfa; }
+.seg-geometry { background: #34d399; }
+.tile-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.tile-legend i { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.3rem; vertical-align: -0.05rem; }

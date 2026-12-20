@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="A small software rasterizer that shows why mobile GPUs render in tiles, with live overdraw and memory-traffic counters."
+  />
+  <meta property="og:title" content="Tiles | Alex Kurkar" />
+  <meta property="og:type" content="website" />
+  <title>Tiles | Alex Kurkar</title>
+  <link rel="icon" type="image/png" href="image.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,200..900;1,7..72,200..900&family=Red+Hat+Mono:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body class="dark">
+  <main>
+    <div class="container pt-5">
+      <div class="row mt-5 pt-5">
+        <div class="col-md-12">
+          <nav aria-label="breadcrumb" class="small navbar navbar-expand-lg align-items-start">
+            <div class="collapse navbar-collapse mt-3 mt-md-0 align-items-md-start" id="collapsibleMenu">
+              <ol class="breadcrumb fw-bold mb-0">
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="index.html">home</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="about.html">about</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="interpreter.html">interpreter</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="tiles.html">tiles</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="Alex_Kurkar_CV.pdf" target="_blank" rel="noopener noreferrer">cv</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="https://github.com/akurkar07" target="_blank" rel="noopener noreferrer">github</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="https://linkedin.com/in/alex-kurkar" target="_blank" rel="noopener noreferrer">linkedin</a>
+                </li>
+                <li class="breadcrumb-item my-1 my-md-0 ms-3 ms-md-0">
+                  <a href="mailto:akurkar07@gmail.com">email</a>
+                </li>
+              </ol>
+              <button
+                class="theme-toggler ms-md-auto mt-2 mt-md-0 align-self-md-start"
+                id="theme-toggle"
+                type="button"
+                aria-label="Toggle theme"
+              >
+                <span id="theme-label">light mode</span>
+              </button>
+            </div>
+          </nav>
+
+          <div class="page-hero-wrap">
+            <div class="page-hero-pcie" aria-hidden="true"></div>
+            <canvas id="page-hero" class="page-hero" aria-hidden="true"></canvas>
+            <h1 class="page-hero-title chip-title"><span>Tiles</span></h1>
+          </div>
+          <p class="lead pb-2"><span class="underline">Why mobile GPUs draw the screen in squares</span></p>
+
+          <section class="tile-demo" id="tile-demo">
+            <p>
+              A desktop GPU can afford to read and write a big colour and depth buffer in memory for every pixel it
+              draws. On a phone that memory traffic costs battery and heat, so mobile GPUs such as Arm Mali split
+              the screen into small tiles, sort the triangles into per-tile lists, and finish each tile in fast
+              on-chip memory before writing it out once.
+            </p>
+            <p>
+              This page is a small software rasterizer I wrote to see that trade-off for myself. It draws the scene
+              tile by tile and counts what an immediate-mode GPU and a tile-based GPU would each send to DRAM for
+              the same frame.
+            </p>
+
+            <div class="interpreter-toolbar tile-toolbar" aria-label="Renderer controls">
+              <label class="interpreter-field">
+                <span>View</span>
+                <select id="tile-view">
+                  <option value="image">Image</option>
+                  <option value="overdraw">Overdraw heatmap</option>
+                  <option value="bins">Triangles per tile</option>
+                </select>
+              </label>
+              <label class="interpreter-field">
+                <span>Draw order</span>
+                <select id="tile-order">
+                  <option value="back">Back to front</option>
+                  <option value="front">Front to back</option>
+                </select>
+              </label>
+              <label class="interpreter-field">
+                <span>Tile size</span>
+                <select id="tile-size">
+                  <option value="8">8 × 8</option>
+                  <option value="16" selected>16 × 16</option>
+                  <option value="32">32 × 32</option>
+                </select>
+              </label>
+              <label class="interpreter-field">
+                <span>Background layers: <output id="tile-layers-out">4</output></span>
+                <input id="tile-layers" type="range" min="0" max="10" value="4" />
+              </label>
+              <button id="tile-step" class="interpreter-button" type="button" aria-pressed="false">step through tiles</button>
+              <button id="tile-pause" class="interpreter-button secondary" type="button">pause</button>
+            </div>
+
+            <div class="tile-grid">
+              <canvas id="tile-canvas" width="640" height="480" aria-label="Rasterizer output"></canvas>
+              <div>
+                <dl class="tile-stats" id="tile-stats"></dl>
+                <div class="tile-bars" id="tile-bars"></div>
+              </div>
+            </div>
+
+            <h2 class="h5 mt-5">Things to try</h2>
+            <ul>
+              <li><strong>Step through tiles</strong> to watch the frame being finished one square at a time.</li>
+              <li>Switch to the <strong>overdraw heatmap</strong> and drag the layers slider up. Immediate-mode traffic
+                climbs with every hidden surface; tile-based traffic barely moves, because overdraw stays on chip.</li>
+              <li>Change the <strong>draw order</strong> to front to back. Early depth testing now rejects hidden
+                fragments before they are shaded, so overdraw falls.</li>
+              <li>Try <strong>8 × 8 tiles</strong>. Each tile needs less on-chip memory, but triangles land in more
+                tile lists, so the geometry part of the bar grows.</li>
+            </ul>
+
+            <h2 class="h5 mt-5">How it works</h2>
+            <ol>
+              <li><strong>Vertex stage.</strong> Each triangle is transformed into screen space with a perspective
+                projection, snapped to 1/16-pixel fixed point, back-face culled and given flat Lambert shading.</li>
+              <li><strong>Binning.</strong> A triangle is added to the list of every tile its bounding box touches.
+                That is conservative: a thin diagonal triangle is listed in tiles it never covers.</li>
+              <li><strong>Per-tile rasterization.</strong> For each tile, the renderer clears a small colour and depth
+                buffer, then walks its triangle list. Edge functions decide coverage (with a top-left fill rule so
+                shared edges are not drawn twice), barycentric weights interpolate depth, and an early depth test
+                decides whether a fragment is shaded.</li>
+              <li><strong>Resolve.</strong> The finished tile's colour is written to the framebuffer once. Its depth
+                is thrown away.</li>
+            </ol>
+
+            <h2 class="h5 mt-5">The traffic model, and what it leaves out</h2>
+            <p>
+              Immediate mode is charged for clearing colour and depth in memory, a depth read for every fragment it
+              tests, and a depth and colour write for every fragment that passes. Tile-based rendering is charged
+              for writing the transformed vertices and tile lists to memory, reading them back for every tile, and
+              one colour write per pixel at the end.
+            </p>
+            <p>
+              It is a toy. Real immediate-mode GPUs have colour and depth caches and compression, so they do much
+              better than this model says. Real tile-based GPUs bin more precisely than bounding boxes, compress
+              their geometry, and have hardware such as hidden-surface removal that cuts overdraw whatever the draw
+              order. The point is to show where each design spends its memory traffic, not to predict real numbers.
+            </p>
+            <p class="small">
+              Plain JavaScript, no libraries: <a href="assets/js/tiles.js">assets/js/tiles.js</a>.
+            </p>
+          </section>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/tiles.js"></script>
+</body>
+</html>
